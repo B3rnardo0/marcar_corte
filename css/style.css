@@ -1,0 +1,165 @@
+/* ============================================================
+   RATÃO DO CORTE - ESTILOS PERSONALIZADOS
+   Complemento fino ao Tailwind CSS
+   ============================================================ */
+
+:root {
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #18181b;
+  --bg-card: #1e1e1e;
+  --accent: #d97706;
+  --accent-light: #f59e0b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background-color: var(--bg-primary);
+  color: #f4f4f5;
+  color-scheme: dark;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Barra de rolagem discreta combinando com o tema dark */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f0f0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f2f35;
+  border-radius: 9999px;
+  border: 2px solid #0f0f0f;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d97706;
+}
+
+/* Hero overlay cinematográfico garantindo legibilidade na esquerda
+   enquanto preserva a cadeira iluminada na direita */
+.hero-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(15, 15, 15, 0.96) 0%,
+      rgba(15, 15, 15, 0.86) 38%,
+      rgba(15, 15, 15, 0.45) 68%,
+      rgba(15, 15, 15, 0.35) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(15, 15, 15, 0.65) 0%,
+      rgba(15, 15, 15, 0.1) 30%,
+      rgba(15, 15, 15, 0.25) 75%,
+      #0f0f0f 100%
+    );
+}
+
+@media (max-width: 767px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(15, 15, 15, 0.85) 0%,
+        rgba(15, 15, 15, 0.72) 50%,
+        rgba(15, 15, 15, 0.96) 100%
+      );
+  }
+}
+
+/* Sombra suave e borda dourada para seleção ativa */
+.card-selectable {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-selectable:hover:not(:disabled) {
+  border-color: rgba(245, 158, 11, 0.55);
+  background-color: #232326;
+  transform: translateY(-1px);
+}
+
+.card-selectable.is-selected {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.14) 0%, #1e1e1e 100%);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 10px 30px -12px rgba(217, 119, 6, 0.28);
+}
+
+/* Padrão hachurado sutil para horários bloqueados no painel admin */
+.slot-blocked-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.08),
+    rgba(239, 68, 68, 0.08) 8px,
+    rgba(24, 24, 27, 0.9) 8px,
+    rgba(24, 24, 27, 0.9) 16px
+  );
+}
+
+/* Filtro sutil para o iframe do Google Maps harmonizar com o dark mode */
+.map-dark-filter {
+  filter: grayscale(0.85) invert(0.92) contrast(0.92) brightness(0.92);
+}
+
+/* Transição suave para aparição da confirmação e seções dinâmicas */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Ajuste do input de data nativo no tema dark */
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(0.3) saturate(2) hue-rotate(5deg);
+  cursor: pointer;
+}
+
+/* Estado de foco consistente */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Navbar com borda sutil após rolar */
+#main-header.is-scrolled {
+  background-color: rgba(15, 15, 15, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 30px -15px rgba(0, 0, 0, 0.8);
+}
+
+/* Linha ornamental dourada */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.55), transparent);
+}

@@ -1,0 +1,10 @@
+# Pacotes temporários de upload manual
+dist/
+*.zip
+
+# Variáveis de ambiente / arquivos locais
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log

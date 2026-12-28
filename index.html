@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ratão do Corte — Barbearia &amp; Agendamento Online</title>
+  <meta
+    name="description"
+    content="Agende seu horário online na barbearia Ratão do Corte. Corte degradê, social, barba na navalha, luzes, nevou e pigmentação com hora marcada."
+  />
+
+  <!-- Favicon e Pré-visualização (WhatsApp / Redes Sociais) -->
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/logo-emblem.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ratão do Corte — Barbearia &amp; Agendamento Online" />
+  <meta property="og:description" content="Agende seu horário online em segundos, sem filas e sem espera." />
+  <meta property="og:image" content="assets/logo.jpg" />
+
+  <!-- Fontes Clássicas + Interface Moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0f0f0f',
+            charcoal: '#18181b',
+            card: '#1e1e1e',
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+
+  <!-- Estilos finos -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#0f0f0f] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ============================================================
+       CABEÇALHO / NAVBAR CLÁSSICA HORIZONTAL
+       ============================================================ -->
+  <header
+    id="main-header"
+    class="fixed top-0 inset-x-0 z-50 border-b border-transparent bg-[#0f0f0f]/80 backdrop-blur-md transition-all duration-300"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#inicio" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-lg border border-amber-500/40 bg-[#101010] overflow-hidden flex items-center justify-center group-hover:border-amber-400 transition-colors shadow-md">
+          <img
+            src="assets/logo-emblem.png"
+            alt="Logo Ratão do Corte"
+            class="w-full h-full object-contain"
+          />
+        </div>
+        <div class="leading-tight">
+          <span class="block font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+            Ratão do Corte
+          </span>
+          <span class="block text-[10px] uppercase tracking-[0.22em] text-amber-500/90 font-medium">
+            Barbearia Clássica
+          </span>
+        </div>
+      </a>
+
+      <!-- Links de Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-8" aria-label="Navegação principal">
+        <a href="#inicio" class="text-sm font-medium text-zinc-300 hover:text-amber-400 transition-colors">
+          Início
+        </a>
+        <a href="#servicos" class="text-sm font-medium text-zinc-300 hover:text-amber-400 transition-colors">
+          Serviços
+        </a>
+        <a href="#agendar" class="text-sm font-medium text-zinc-300 hover:text-amber-400 transition-colors">
+          Agendar
+        </a>
+        <a href="#localizacao" class="text-sm font-medium text-zinc-300 hover:text-amber-400 transition-colors">
+          Localização
+        </a>
+      </nav>
+
+      <!-- Ações à Direita -->
+      <div class="flex items-center gap-3">
+        <a
+          href="admin.html"
+          class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-amber-400 border border-zinc-800 hover:border-amber-500/40 bg-zinc-900/60 px-3 py-2 rounded-md transition-colors"
+          title="Acesso restrito para o barbeiro"
+        >
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          Área do Barbeiro
+        </a>
+
+        <a
+          href="#agendar"
+          class="hidden lg:inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-sm px-4 py-2 rounded-md transition-colors"
+        >
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          Agendar
+        </a>
+
+        <!-- Botão Menu Mobile (dropdown no topo, sem barra inferior) -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center p-2 rounded-md border border-zinc-800 text-zinc-200 hover:text-amber-400 hover:border-amber-500/40 transition-colors"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Abrir menu de navegação"
+        >
+          <i data-lucide="menu" class="w-5 h-5" id="mobile-menu-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Dropdown Mobile -->
+    <div
+      id="mobile-menu"
+      class="hidden md:hidden border-t border-zinc-800/80 bg-[#141416] px-4 py-4 shadow-2xl"
+    >
+      <nav class="flex flex-col space-y-1" aria-label="Menu móvel">
+        <a href="#inicio" class="mobile-nav-link px-3 py-2.5 rounded-md text-sm font-medium text-zinc-200 hover:bg-zinc-800 hover:text-amber-400 transition-colors">
+          Início
+        </a>
+        <a href="#servicos" class="mobile-nav-link px-3 py-2.5 rounded-md text-sm font-medium text-zinc-200 hover:bg-zinc-800 hover:text-amber-400 transition-colors">
+          Serviços
+        </a>
+        <a href="#agendar" class="mobile-nav-link px-3 py-2.5 rounded-md text-sm font-medium text-amber-400 hover:bg-zinc-800 transition-colors">
+          Agendar Horário
+        </a>
+        <a href="#localizacao" class="mobile-nav-link px-3 py-2.5 rounded-md text-sm font-medium text-zinc-200 hover:bg-zinc-800 hover:text-amber-400 transition-colors">
+          Localização
+        </a>
+        <div class="pt-2 mt-2 border-t border-zinc-800">
+          <a href="admin.html" class="flex items-center gap-2 px-3 py-2.5 rounded-md text-xs font-medium text-zinc-400 hover:text-amber-400 hover:bg-zinc-800 transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Área do Barbeiro
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         BANNER PRINCIPAL (HERO)
+         ============================================================ -->
+    <section
+      id="inicio"
+      class="relative min-h-[600px] lg:min-h-[680px] flex items-center pt-20 overflow-hidden bg-[#0f0f0f]"
+    >
+      <!-- Imagem de Fundo -->
+      <div class="absolute inset-0">
+        <img
+          src="assets/hero-barbershop.jpg"
+          alt="Cadeira clássica de barbearia iluminada por luzes âmbar na Ratão do Corte"
+          class="w-full h-full object-cover object-[70%_center] sm:object-right"
+        />
+        <div class="absolute inset-0 hero-scrim"></div>
+      </div>
+
+      <!-- Conteúdo -->
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2.5 mb-6 px-3.5 py-1.5 rounded-full border border-amber-500/30 bg-zinc-950/70 backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="hero-hours-badge" class="text-xs font-medium tracking-wide text-amber-400 uppercase">
+              Seg a Sáb • 09:00 às 19:00
+            </span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1] tracking-tight mb-5">
+            Estilo clássico,<br />
+            <span class="text-amber-500 italic font-semibold">corte de precisão.</span>
+          </h1>
+
+          <p id="hero-description" class="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-xl mb-8">
+            Tradição de barbearia clássica com acabamento moderno. Agende seu horário online em poucos segundos, sem filas e sem espera.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <a
+              href="#agendar"
+              class="inline-flex items-center justify-center gap-2.5 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-sm sm:text-base px-7 py-3.5 rounded-md shadow-lg shadow-amber-900/30 transition-all hover:-translate-y-0.5"
+            >
+              <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+              Agendar Horário
+            </a>
+
+            <a
+              href="#servicos"
+              class="inline-flex items-center justify-center gap-2 border border-zinc-600 hover:border-amber-500/70 bg-zinc-950/40 hover:bg-zinc-900/80 text-zinc-100 font-medium text-sm sm:text-base px-6 py-3.5 rounded-md transition-colors"
+            >
+              Ver Serviços
+              <i data-lucide="arrow-down" class="w-4 h-4 text-amber-500"></i>
+            </a>
+          </div>
+
+          <!-- Diferenciais discretos -->
+          <div class="mt-12 pt-8 border-t border-white/10 grid grid-cols-3 gap-6 max-w-lg">
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-white">Sem Filas</p>
+              <p class="text-xs text-zinc-400 mt-1">Horário reservado na hora</p>
+            </div>
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-white">Navalha</p>
+              <p class="text-xs text-zinc-400 mt-1">Acabamento impecável</p>
+            </div>
+            <div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-white">Direto</p>
+              <p class="text-xs text-zinc-400 mt-1">Confirmação no WhatsApp</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faixa de Destaque / Apresentação Rápida -->
+    <section class="bg-[#18181b] border-y border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl">
+              <img
+                src="assets/barber-craft.jpg"
+                alt="Barbeiro executando corte degradê com precisão"
+                class="w-full h-[320px] sm:h-[380px] object-cover"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-zinc-200">
+                <span class="bg-zinc-950/80 border border-amber-500/30 px-3 py-1.5 rounded-md font-medium">
+                  Atendimento Individualizado
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500 mb-3">
+              A Experiência Ratão do Corte
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight mb-5">
+              Cuidado nos detalhes, respeito ao seu tempo.
+            </h2>
+            <p class="text-zinc-400 leading-relaxed mb-8 max-w-2xl">
+              Esqueça a espera incerta na cadeira ou a troca interminável de mensagens para achar um horário.
+              Nossa agenda funciona em tempo real: escolha o serviço, veja apenas os horários realmente livres
+              e garanta sua reserva em menos de um minuto.
+            </p>
+
+            <div class="grid sm:grid-cols-3 gap-6">
+              <div class="bg-[#1e1e1e] border border-white/5 rounded-lg p-5">
+                <div class="w-9 h-9 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Pontualidade</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                  Horários organizados sem conflito e sem encaixes sobrepostos.
+                </p>
+              </div>
+              <div class="bg-[#1e1e1e] border border-white/5 rounded-lg p-5">
+                <div class="w-9 h-9 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Acabamento</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                  Degradê limpo, tesoura alinhada, barba e sobrancelha sob medida.
+                </p>
+              </div>
+              <div class="bg-[#1e1e1e] border border-white/5 rounded-lg p-5">
+                <div class="w-9 h-9 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-3">
+                  <i data-lucide="message-circle" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Praticidade</h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                  Ao confirmar, você envia o comprovante pronto direto no WhatsApp.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO DE SERVIÇOS (Carregada dinamicamente do Supabase)
+         ============================================================ -->
+    <section id="servicos" class="bg-[#0f0f0f] py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500 mb-3">
+              Tabela de Valores
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">
+              Nossos Serviços
+            </h2>
+          </div>
+          <p class="text-sm text-zinc-400 max-w-md">
+            Clique em qualquer serviço abaixo para selecioná-lo automaticamente na agenda e escolher o melhor horário.
+          </p>
+        </div>
+
+        <div id="services-showcase-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Renderizado via JS -->
+          <div class="col-span-full py-12 text-center text-zinc-500 text-sm">
+            Carregando serviços disponíveis...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="gold-divider"></div>
+    </div>
+
+    <!-- ============================================================
+         SEÇÃO DE AGENDAMENTO AUTOMÁTICO (4 PASSOS NA PÁGINA)
+         ============================================================ -->
+    <section id="agendar" class="bg-[#121214] py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500 mb-3">
+            Agenda Online em Tempo Real
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-3">
+            Agende seu Horário
+          </h2>
+          <p class="text-sm sm:text-base text-zinc-400">
+            Siga os 4 passos abaixo. Apenas horários livres são liberados para reserva.
+          </p>
+        </div>
+
+        <!-- Aviso discreto exibido apenas enquanto o Supabase não está configurado -->
+        <div
+          id="demo-mode-banner"
+          class="hidden max-w-4xl mx-auto mb-8 px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 text-xs sm:text-sm flex items-start gap-3"
+        >
+          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <strong class="font-semibold text-amber-300">Modo demonstração ativo:</strong>
+            para salvar os agendamentos de verdade no banco de dados, preencha a URL e a Anon Key do Supabase em
+            <code class="bg-black/40 px-1.5 py-0.5 rounded text-amber-300">js/config.js</code>.
+            Enquanto isso, os testes são salvos localmente no seu navegador.
+          </div>
+        </div>
+
+        <!-- Barra de Progresso dos 4 Passos -->
+        <div
+          id="booking-stepper"
+          class="max-w-4xl mx-auto mb-10 grid grid-cols-2 sm:grid-cols-4 gap-3"
+          aria-label="Etapas do agendamento"
+        >
+          <div data-step-indicator="1" class="step-pill flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-amber-500/50 bg-[#1e1e1e]">
+            <span class="step-num w-6 h-6 rounded-full bg-amber-500 text-zinc-950 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span class="text-xs sm:text-sm font-medium text-white truncate">Serviço</span>
+          </div>
+          <div data-step-indicator="2" class="step-pill flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-white/10 bg-[#18181b]">
+            <span class="step-num w-6 h-6 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span class="text-xs sm:text-sm font-medium text-zinc-400 truncate">Data</span>
+          </div>
+          <div data-step-indicator="3" class="step-pill flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-white/10 bg-[#18181b]">
+            <span class="step-num w-6 h-6 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <span class="text-xs sm:text-sm font-medium text-zinc-400 truncate">Horário</span>
+          </div>
+          <div data-step-indicator="4" class="step-pill flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-white/10 bg-[#18181b]">
+            <span class="step-num w-6 h-6 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+            <span class="text-xs sm:text-sm font-medium text-zinc-400 truncate">Confirmação</span>
+          </div>
+        </div>
+
+        <!-- Fluxo Principal (Formulário + Resumo Lateral) -->
+        <div id="booking-flow-container" class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Coluna dos Passos -->
+          <div class="lg:col-span-8 space-y-6">
+            <!-- PASSO 1: SERVIÇO -->
+            <div id="step-1-card" class="bg-[#18181b] border border-white/10 rounded-xl p-6 sm:p-7">
+              <div class="flex items-center justify-between gap-4 mb-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-amber-500 text-zinc-950 text-xs font-bold flex items-center justify-center">1</span>
+                  <h3 class="text-lg font-semibold text-white">Escolha o serviço</h3>
+                </div>
+                <span id="step-1-status" class="text-xs text-zinc-500">Obrigatório</span>
+              </div>
+
+              <div id="booking-services-grid" class="grid sm:grid-cols-2 gap-3.5">
+                <div class="col-span-full py-8 text-center text-zinc-500 text-sm">
+                  Carregando opções de serviço...
+                </div>
+              </div>
+            </div>
+
+            <!-- PASSO 2: DATA -->
+            <div
+              id="step-2-card"
+              class="bg-[#18181b] border border-white/10 rounded-xl p-6 sm:p-7 transition-opacity duration-300 opacity-50 pointer-events-none"
+              aria-disabled="true"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center" id="step-2-badge">2</span>
+                  <h3 class="text-lg font-semibold text-white">Escolha a data</h3>
+                </div>
+                <span class="text-xs text-zinc-500">Próximos 14 dias • Dias fechados desabilitados</span>
+              </div>
+
+              <div id="booking-dates-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2.5">
+                <!-- Renderizado via JS -->
+              </div>
+            </div>
+
+            <!-- PASSO 3: HORÁRIO -->
+            <div
+              id="step-3-card"
+              class="bg-[#18181b] border border-white/10 rounded-xl p-6 sm:p-7 transition-opacity duration-300 opacity-50 pointer-events-none"
+              aria-disabled="true"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center" id="step-3-badge">3</span>
+                  <h3 class="text-lg font-semibold text-white">Escolha o horário</h3>
+                </div>
+                <button
+                  id="refresh-slots-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-amber-400 transition-colors"
+                >
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  Atualizar horários
+                </button>
+              </div>
+
+              <div id="booking-slots-area">
+                <p class="text-sm text-zinc-500 py-6 text-center">
+                  Selecione um serviço e uma data para consultar os horários disponíveis.
+                </p>
+              </div>
+            </div>
+
+            <!-- PASSO 4: DADOS E CONFIRMAÇÃO -->
+            <div
+              id="step-4-card"
+              class="bg-[#18181b] border border-white/10 rounded-xl p-6 sm:p-7 transition-opacity duration-300 opacity-50 pointer-events-none"
+              aria-disabled="true"
+            >
+              <div class="flex items-center gap-3 mb-5">
+                <span class="w-7 h-7 rounded-full bg-zinc-800 text-zinc-400 text-xs font-bold flex items-center justify-center" id="step-4-badge">4</span>
+                <h3 class="text-lg font-semibold text-white">Seus dados para confirmar</h3>
+              </div>
+
+              <form id="booking-form" class="space-y-4" novalidate>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="customer-name" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Nome completo <span class="text-amber-500">*</span>
+                    </label>
+                    <input
+                      id="customer-name"
+                      name="customer_name"
+                      type="text"
+                      autocomplete="name"
+                      placeholder="Ex: João Silva"
+                      required
+                      minlength="2"
+                      class="w-full rounded-lg bg-[#0f0f0f] border border-zinc-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white placeholder-zinc-600 px-3.5 py-3 transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label for="customer-phone" class="block text-xs font-medium text-zinc-300 mb-1.5">
+                      WhatsApp <span class="text-amber-500">*</span>
+                    </label>
+                    <input
+                      id="customer-phone"
+                      name="customer_phone"
+                      type="tel"
+                      inputmode="numeric"
+                      autocomplete="tel"
+                      placeholder="(38) 99999-9999"
+                      required
+                      maxlength="15"
+                      class="w-full rounded-lg bg-[#0f0f0f] border border-zinc-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white placeholder-zinc-600 px-3.5 py-3 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <p id="booking-form-error" class="hidden text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3.5 py-2.5"></p>
+
+                <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <p class="text-xs text-zinc-500 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-amber-500/80 shrink-0"></i>
+                    Seus dados são usados apenas para confirmar o atendimento.
+                  </p>
+
+                  <button
+                    id="booking-submit-btn"
+                    type="submit"
+                    class="inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-700 disabled:text-zinc-400 disabled:cursor-not-allowed text-zinc-950 font-semibold text-sm px-7 py-3.5 rounded-lg transition-colors shrink-0"
+                  >
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    Confirmar Agendamento
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Resumo Lateral (Sticky no Desktop) -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-28">
+            <div class="bg-[#1e1e1e] border border-white/10 rounded-xl p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-white/10">
+                <i data-lucide="receipt" class="w-5 h-5 text-amber-500"></i>
+                <h3 class="font-display text-xl font-bold text-white">Resumo</h3>
+              </div>
+
+              <dl class="space-y-4 text-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <dt class="text-zinc-400">Serviço</dt>
+                  <dd id="summary-service" class="text-right font-medium text-zinc-500">Não selecionado</dd>
+                </div>
+                <div class="flex items-start justify-between gap-3">
+                  <dt class="text-zinc-400">Duração</dt>
+                  <dd id="summary-duration" class="text-right font-medium text-zinc-500">—</dd>
+                </div>
+                <div class="flex items-start justify-between gap-3">
+                  <dt class="text-zinc-400">Data</dt>
+                  <dd id="summary-date" class="text-right font-medium text-zinc-500">Não selecionada</dd>
+                </div>
+                <div class="flex items-start justify-between gap-3">
+                  <dt class="text-zinc-400">Horário</dt>
+                  <dd id="summary-time" class="text-right font-medium text-zinc-500">Não selecionado</dd>
+                </div>
+
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                  <dt class="text-zinc-300 font-medium">Total estimado</dt>
+                  <dd id="summary-price" class="font-display text-2xl font-bold text-amber-500">R$ 0,00</dd>
+                </div>
+              </dl>
+
+              <p class="mt-5 text-xs text-zinc-500 leading-relaxed bg-zinc-950/60 border border-white/5 rounded-lg p-3">
+                O pagamento é realizado diretamente na barbearia após o atendimento.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- TELA DE CONFIRMAÇÃO (Exibida após gravar no banco) -->
+        <div
+          id="booking-confirmation"
+          class="hidden max-w-2xl mx-auto bg-[#1e1e1e] border border-amber-500/40 rounded-2xl p-8 sm:p-10 text-center shadow-2xl animate-fade-up"
+        >
+          <div class="w-16 h-16 rounded-full bg-amber-500/15 border border-amber-500/50 flex items-center justify-center mx-auto mb-5">
+            <i data-lucide="check-circle-2" class="w-9 h-9 text-amber-500"></i>
+          </div>
+
+          <h3 class="font-display text-3xl font-bold text-white mb-2">
+            Horário Confirmado!
+          </h3>
+          <p class="text-sm sm:text-base text-zinc-400 mb-7">
+            Seu agendamento foi registrado com sucesso na agenda da <strong class="text-zinc-200">Ratão do Corte</strong>.
+          </p>
+
+          <div class="bg-[#121214] border border-white/10 rounded-xl p-5 sm:p-6 text-left space-y-3 text-sm mb-8">
+            <div class="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+              <span class="text-zinc-400">Cliente</span>
+              <span id="confirm-name" class="font-semibold text-white text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+              <span class="text-zinc-400">WhatsApp</span>
+              <span id="confirm-phone" class="font-medium text-zinc-200 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+              <span class="text-zinc-400">Serviço</span>
+              <span id="confirm-service" class="font-semibold text-amber-400 text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+              <span class="text-zinc-400">Data</span>
+              <span id="confirm-date" class="font-medium text-white text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-white/5 pb-2.5">
+              <span class="text-zinc-400">Horário</span>
+              <span id="confirm-time" class="font-bold text-white text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-4 pt-1">
+              <span class="text-zinc-300 font-medium">Valor</span>
+              <span id="confirm-price" class="font-display text-xl font-bold text-amber-500 text-right">—</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a
+              id="confirm-whatsapp-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-6 py-3.5 rounded-lg transition-colors"
+            >
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+              Enviar comprovante no WhatsApp
+            </a>
+
+            <button
+              id="new-booking-btn"
+              type="button"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-zinc-700 hover:border-amber-500/50 text-zinc-200 hover:text-white font-medium text-sm px-6 py-3.5 rounded-lg transition-colors"
+            >
+              Fazer novo agendamento
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LOCALIZAÇÃO E CONTATO
+         ============================================================ -->
+    <section id="localizacao" class="bg-[#18181b] border-t border-white/5 py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          <div class="lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500 mb-3">
+                Onde Estamos
+              </p>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-6">
+                Venha nos visitar
+              </h2>
+
+              <!-- Endereço -->
+              <div class="flex items-start gap-3.5 mb-6">
+                <div class="w-10 h-10 rounded-lg bg-[#1e1e1e] border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-5 h-5 text-amber-500"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-white mb-0.5">Endereço</h3>
+                  <p id="location-street" class="text-sm text-zinc-300">Rua Rio Verde, 219 - Planalto</p>
+                  <p id="location-city" class="text-sm text-zinc-400">Montes Claros - MG • 39404-671</p>
+                  <p id="location-ref" class="text-xs text-zinc-500 mt-0.5">Próximo ao restaurante</p>
+                </div>
+              </div>
+
+              <!-- Horários -->
+              <div class="flex items-start gap-3.5 mb-8">
+                <div class="w-10 h-10 rounded-lg bg-[#1e1e1e] border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-5 h-5 text-amber-500"></i>
+                </div>
+                <div class="w-full">
+                  <h3 class="text-sm font-semibold text-white mb-2">Horário de Funcionamento</h3>
+                  <ul id="location-hours-list" class="space-y-1.5 text-sm">
+                    <li class="flex justify-between gap-4 text-zinc-400">
+                      <span>Segunda a Sábado</span>
+                      <span class="text-zinc-200">09:00 – 19:00</span>
+                    </li>
+                    <li class="flex justify-between gap-4 text-zinc-400">
+                      <span>Domingo</span>
+                      <span class="text-zinc-500">Fechado</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="space-y-3">
+              <a
+                id="maps-link-btn"
+                href="https://share.google/C3qhvWKLfANSrWnEw"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-sm px-5 py-3.5 rounded-lg transition-colors"
+              >
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+                Abrir no Google Maps
+              </a>
+
+              <div class="grid grid-cols-2 gap-3">
+                <a
+                  id="whatsapp-link-btn"
+                  href="https://wa.me/553899651059"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 border border-zinc-700 hover:border-emerald-500/60 bg-[#1e1e1e] text-zinc-200 hover:text-emerald-400 font-medium text-sm px-4 py-3 rounded-lg transition-colors"
+                >
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  WhatsApp
+                </a>
+                <a
+                  id="instagram-link-btn"
+                  href="https://www.instagram.com/icarowsft7/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 border border-zinc-700 hover:border-amber-500/60 bg-[#1e1e1e] text-zinc-200 hover:text-amber-400 font-medium text-sm px-4 py-3 rounded-lg transition-colors"
+                >
+                  <i data-lucide="instagram" class="w-4 h-4"></i>
+                  Instagram
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mapa Incorporado -->
+          <div class="lg:col-span-7 min-h-[340px] rounded-xl overflow-hidden border border-white/10 bg-[#0f0f0f] relative shadow-2xl">
+            <iframe
+              id="location-map-iframe"
+              title="Localização da Barbearia Ratão do Corte no Google Maps"
+              src="https://maps.google.com/maps?q=Rua%20Rio%20Verde,%20219%20-%20Planalto,%20Montes%20Claros%20-%20MG,%2039404-671&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              class="w-full h-full min-h-[340px] border-0 map-dark-filter"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       RODAPÉ COMPLETO
+       ============================================================ -->
+  <footer class="bg-[#0a0a0b] border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid md:grid-cols-3 gap-8 pb-10 border-b border-white/10">
+        <div>
+          <div class="flex items-center gap-3.5 mb-4">
+            <div class="w-12 h-12 rounded-xl border border-amber-500/35 bg-[#101010] overflow-hidden shrink-0">
+              <img
+                src="assets/logo-emblem.png"
+                alt="Logo Ratão do Corte"
+                class="w-full h-full object-contain"
+                loading="lazy"
+              />
+            </div>
+            <div>
+              <span class="block font-display text-xl font-bold text-white leading-tight">Ratão do Corte</span>
+              <span class="block text-[10px] uppercase tracking-[0.2em] text-amber-500/90 font-medium">Barbearia</span>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed max-w-xs">
+            Corte de precisão, navalha afiada e atendimento com hora marcada.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-500 mb-4">Navegação</h4>
+          <ul class="space-y-2.5 text-sm text-zinc-400">
+            <li><a href="#inicio" class="hover:text-white transition-colors">Início</a></li>
+            <li><a href="#servicos" class="hover:text-white transition-colors">Serviços</a></li>
+            <li><a href="#agendar" class="hover:text-white transition-colors">Agendar Horário</a></li>
+            <li><a href="#localizacao" class="hover:text-white transition-colors">Localização</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-500 mb-4">Contato</h4>
+          <ul class="space-y-2.5 text-sm text-zinc-400">
+            <li>
+              <a id="footer-whatsapp" href="https://wa.me/553899651059" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition-colors inline-flex items-center gap-2">
+                <i data-lucide="phone" class="w-4 h-4 text-amber-500/80"></i>
+                <span id="footer-whatsapp-text">(38) 9965-1059</span>
+              </a>
+            </li>
+            <li>
+              <a id="footer-instagram" href="https://www.instagram.com/icarowsft7/" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 transition-colors inline-flex items-center gap-2">
+                <i data-lucide="instagram" class="w-4 h-4 text-amber-500/80"></i>
+                <span id="footer-instagram-text">@icarowsft7</span>
+              </a>
+            </li>
+            <li class="pt-1">
+              <a href="admin.html" class="text-xs text-zinc-500 hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                Área do Barbeiro
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <p>&copy; <span id="current-year">2026</span> Ratão do Corte. Todos os direitos reservados.</p>
+        <p>Agendamento online em tempo real.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lógica da página pública e agendamento (Vanilla ES Module) -->
+  <script type="module" src="js/booking.js"></script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Barbeiro — Ratão do Corte</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0f0f0f',
+            charcoal: '#18181b',
+            card: '#1e1e1e',
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+
+  <!-- Estilos finos -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#0f0f0f] text-zinc-100 min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ============================================================
+       TELA DE CARREGAMENTO INICIAL
+       ============================================================ -->
+  <div id="admin-loading" class="fixed inset-0 z-50 bg-[#0f0f0f] flex flex-col items-center justify-center gap-3">
+    <i data-lucide="loader-2" class="w-8 h-8 text-amber-500 animate-spin"></i>
+    <p class="text-sm text-zinc-400">Verificando sessão...</p>
+  </div>
+
+  <!-- ============================================================
+       TELA DE LOGIN (Exibida quando não há sessão ativa)
+       ============================================================ -->
+  <div id="login-view" class="hidden min-h-screen flex flex-col">
+    <header class="border-b border-white/10 bg-[#141416]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg border border-amber-500/40 bg-[#101010] overflow-hidden flex items-center justify-center">
+            <img src="assets/logo-emblem.png" alt="Logo Ratão do Corte" class="w-full h-full object-contain" />
+          </div>
+          <span class="font-display text-lg font-bold text-white">Ratão do Corte</span>
+        </a>
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-amber-400 transition-colors"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Voltar ao site
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-12">
+      <div class="w-full max-w-md bg-[#18181b] border border-white/10 rounded-2xl p-7 sm:p-8 shadow-2xl">
+        <div class="text-center mb-7">
+          <div class="w-28 h-28 rounded-2xl bg-[#101010] border border-amber-500/35 overflow-hidden flex items-center justify-center mx-auto mb-4 shadow-xl">
+            <img src="assets/logo.jpg" alt="Logo Ratão do Corte" class="w-full h-full object-cover" />
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white mb-1.5">
+            Área do Barbeiro
+          </h1>
+          <p class="text-sm text-zinc-400">
+            Entre com seu e-mail e senha para gerenciar a agenda.
+          </p>
+        </div>
+
+        <!-- Aviso se Supabase ainda não foi configurado -->
+        <div
+          id="login-demo-notice"
+          class="hidden mb-6 p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200 leading-relaxed"
+        >
+          <strong class="text-amber-300">Supabase não configurado ainda.</strong>
+          Preencha <code class="bg-black/40 px-1 py-0.5 rounded">js/config.js</code> para ativar o login real,
+          ou clique abaixo para testar o painel com os dados locais do navegador.
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-medium text-zinc-300 mb-1.5">
+              E-mail
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              autocomplete="email"
+              placeholder="barbeiro@rataodocorte.com"
+              required
+              class="w-full rounded-lg bg-[#0f0f0f] border border-zinc-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white placeholder-zinc-600 px-3.5 py-3 transition-colors"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-medium text-zinc-300 mb-1.5">
+              Senha
+            </label>
+            <div class="relative">
+              <input
+                id="login-password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                required
+                class="w-full rounded-lg bg-[#0f0f0f] border border-zinc-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white placeholder-zinc-600 pl-3.5 pr-11 py-3 transition-colors"
+              />
+              <button
+                id="toggle-password-btn"
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 transition-colors"
+                aria-label="Mostrar ou ocultar senha"
+              >
+                <i data-lucide="eye" class="w-4 h-4" id="toggle-password-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="hidden text-xs sm:text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-3.5 py-2.5"></p>
+
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 disabled:bg-zinc-700 text-zinc-950 font-semibold text-sm py-3.5 rounded-lg transition-colors"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Entrar no Painel
+          </button>
+        </form>
+
+        <!-- Botão de acesso ao modo demonstração (visível apenas quando sem chaves do Supabase) -->
+        <button
+          id="demo-login-btn"
+          type="button"
+          class="hidden mt-3 w-full inline-flex items-center justify-center gap-2 border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-medium text-sm py-3 rounded-lg transition-colors"
+        >
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          Testar Painel (Modo Demonstração)
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       PAINEL ADMINISTRATIVO (Exibido após autenticação)
+       ============================================================ -->
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <!-- Barra Superior -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#141416]/95 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg border border-amber-500/40 bg-[#101010] overflow-hidden flex items-center justify-center shrink-0">
+            <img src="assets/logo-emblem.png" alt="Logo Ratão do Corte" class="w-full h-full object-contain" />
+          </div>
+          <div class="leading-tight truncate">
+            <span class="block font-display text-base sm:text-lg font-bold text-white truncate">
+              Ratão do Corte
+            </span>
+            <span class="block text-[10px] uppercase tracking-[0.18em] text-amber-500 font-medium">
+              Painel Administrativo
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span
+            id="admin-user-email"
+            class="hidden md:inline-block text-xs text-zinc-400 bg-zinc-900 border border-white/10 px-2.5 py-1.5 rounded-md max-w-[200px] truncate"
+          ></span>
+
+          <a
+            href="index.html"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-amber-400 border border-zinc-800 hover:border-amber-500/40 bg-zinc-900/70 px-3 py-2 rounded-md transition-colors"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Site público</span>
+          </a>
+
+          <button
+            id="logout-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 bg-zinc-900/70 px-3 py-2 rounded-md transition-colors"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8 space-y-8">
+      <!-- Banner se estiver em modo demonstração -->
+      <div
+        id="admin-demo-banner"
+        class="hidden px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 text-xs sm:text-sm flex items-start gap-3"
+      >
+        <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+        <div>
+          <strong class="text-amber-300">Modo Demonstração:</strong>
+          você está visualizando os agendamentos e bloqueios salvos localmente neste navegador.
+          Configure <code class="bg-black/40 px-1 py-0.5 rounded">js/config.js</code> para usar o Supabase em produção.
+        </div>
+      </div>
+
+      <!-- Cabeçalho + Seletor de Data -->
+      <section class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">
+            Agenda do Dia
+          </h1>
+          <p id="selected-date-label" class="text-sm text-zinc-400 mt-1">
+            —
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="prev-day-btn"
+            type="button"
+            class="p-2.5 rounded-lg border border-zinc-800 bg-[#18181b] hover:border-amber-500/50 text-zinc-300 hover:text-white transition-colors"
+            title="Dia anterior"
+            aria-label="Dia anterior"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+
+          <input
+            id="admin-date-input"
+            type="date"
+            class="rounded-lg border border-zinc-700 bg-[#18181b] focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-sm text-white px-3.5 py-2"
+            aria-label="Selecionar data da agenda"
+          />
+
+          <button
+            id="next-day-btn"
+            type="button"
+            class="p-2.5 rounded-lg border border-zinc-800 bg-[#18181b] hover:border-amber-500/50 text-zinc-300 hover:text-white transition-colors"
+            title="Próximo dia"
+            aria-label="Próximo dia"
+          >
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+
+          <button
+            id="today-btn"
+            type="button"
+            class="text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 transition-colors"
+          >
+            Hoje
+          </button>
+
+          <button
+            id="admin-refresh-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2.5 rounded-lg border border-zinc-800 bg-[#18181b] hover:border-zinc-600 text-zinc-300 hover:text-white transition-colors"
+            title="Atualizar dados"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Atualizar
+          </button>
+        </div>
+      </section>
+
+      <!-- KPIs: Resumo do Dia -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Resumo do dia">
+        <div class="bg-[#1e1e1e] border border-white/10 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Agendamentos</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-amber-500"></i>
+            </div>
+          </div>
+          <p id="kpi-total-appointments" class="font-display text-3xl font-bold text-white">0</p>
+          <p id="kpi-appointments-sub" class="text-xs text-zinc-500 mt-1">Ativos no dia</p>
+        </div>
+
+        <div class="bg-[#1e1e1e] border border-white/10 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Faturamento Estimado</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+              <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+          </div>
+          <p id="kpi-estimated-revenue" class="font-display text-3xl font-bold text-amber-500">R$ 0,00</p>
+          <p id="kpi-revenue-sub" class="text-xs text-zinc-500 mt-1">R$ 0,00 concluídos</p>
+        </div>
+
+        <div class="bg-[#1e1e1e] border border-white/10 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Concluídos</span>
+            <div class="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
+            </div>
+          </div>
+          <p id="kpi-completed-count" class="font-display text-3xl font-bold text-white">0</p>
+          <p id="kpi-cancelled-sub" class="text-xs text-zinc-500 mt-1">0 cancelados</p>
+        </div>
+
+        <div class="bg-[#1e1e1e] border border-white/10 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium uppercase tracking-wider text-zinc-400">Bloqueados</span>
+            <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center">
+              <i data-lucide="ban" class="w-4 h-4 text-red-400"></i>
+            </div>
+          </div>
+          <p id="kpi-blocked-count" class="font-display text-3xl font-bold text-white">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Horários fechados manualmente</p>
+        </div>
+      </section>
+
+      <!-- Lista de Agendamentos -->
+      <section class="bg-[#18181b] border border-white/10 rounded-2xl overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Agendamentos da Data</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Ao cancelar um horário, ele volta a ficar disponível automaticamente no site.
+            </p>
+          </div>
+
+          <div id="status-filter-group" class="flex flex-wrap gap-1.5" role="tablist" aria-label="Filtrar agendamentos por status">
+            <button data-status-filter="all" class="filter-pill px-3 py-1.5 rounded-md text-xs font-medium bg-amber-500 text-zinc-950">Todos</button>
+            <button data-status-filter="scheduled" class="filter-pill px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 hover:text-white">Agendados</button>
+            <button data-status-filter="completed" class="filter-pill px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 hover:text-white">Concluídos</button>
+            <button data-status-filter="cancelled" class="filter-pill px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 hover:text-white">Cancelados</button>
+          </div>
+        </div>
+
+        <div id="appointments-list-container" class="p-5 sm:p-6">
+          <div class="py-10 text-center text-sm text-zinc-500">
+            Carregando agendamentos...
+          </div>
+        </div>
+      </section>
+
+      <!-- Gerenciador de Horários / Bloqueios -->
+      <section class="bg-[#18181b] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-5 border-b border-white/10">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Gerenciador de Horários e Bloqueios</h2>
+            <p class="text-xs text-zinc-400 mt-1">
+              Clique em um horário <strong class="text-emerald-400">livre</strong> para bloqueá-lo rapidamente ou em um <strong class="text-red-400">bloqueado</strong> para liberá-lo.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="block-all-free-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300 transition-colors"
+            >
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              Bloquear livres
+            </button>
+            <button
+              id="unblock-all-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-900 hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors"
+            >
+              <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+              Liberar bloqueios
+            </button>
+          </div>
+        </div>
+
+        <!-- Motivo rápido para próximos bloqueios -->
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <div class="flex-1 max-w-sm">
+            <label for="block-reason-input" class="sr-only">Motivo do bloqueio</label>
+            <input
+              id="block-reason-input"
+              type="text"
+              placeholder="Motivo opcional (ex: Encaixe presencial, Almoço, Folga)"
+              maxlength="80"
+              class="w-full rounded-lg bg-[#0f0f0f] border border-zinc-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-xs sm:text-sm text-white placeholder-zinc-500 px-3.5 py-2.5"
+            />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-zinc-500 mr-1">Atalhos:</span>
+            <button type="button" data-reason-chip="Encaixe presencial" class="reason-chip text-[11px] px-2.5 py-1 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors">Encaixe presencial</button>
+            <button type="button" data-reason-chip="Almoço" class="reason-chip text-[11px] px-2.5 py-1 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors">Almoço</button>
+            <button type="button" data-reason-chip="Folga" class="reason-chip text-[11px] px-2.5 py-1 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors">Folga</button>
+            <button type="button" data-reason-chip="Imprevisto" class="reason-chip text-[11px] px-2.5 py-1 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors">Imprevisto</button>
+          </div>
+        </div>
+
+        <!-- Grade de horários -->
+        <div id="admin-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Legenda -->
+        <div class="pt-3 border-t border-white/5 flex flex-wrap items-center gap-5 text-xs text-zinc-400">
+          <span class="inline-flex items-center gap-2">
+            <span class="w-3 h-3 rounded border border-emerald-500/40 bg-emerald-500/15"></span>
+            Livre (clique p/ bloquear)
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span class="w-3 h-3 rounded border border-red-500/50 bg-red-500/20"></span>
+            Bloqueado (clique p/ liberar)
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span class="w-3 h-3 rounded border border-amber-500/50 bg-amber-500/20"></span>
+            Agendado por cliente
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/5 py-6 text-center text-xs text-zinc-600">
+      Ratão do Corte • Painel de Gestão de Agenda
+    </footer>
+  </div>
+
+  <!-- Modal de Confirmação Personalizado -->
+  <div
+    id="confirm-modal"
+    class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-title"
+  >
+    <div class="w-full max-w-md bg-[#1e1e1e] border border-white/10 rounded-xl p-6 shadow-2xl">
+      <h3 id="confirm-modal-title" class="text-lg font-semibold text-white mb-2">Confirmar ação</h3>
+      <p id="confirm-modal-message" class="text-sm text-zinc-400 leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          id="confirm-modal-cancel"
+          type="button"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white border border-zinc-700 hover:bg-zinc-800 transition-colors"
+        >
+          Voltar
+        </button>
+        <button
+          id="confirm-modal-ok"
+          type="button"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-zinc-950 transition-colors"
+        >
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica do Painel Administrativo (Vanilla ES Module) -->
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
